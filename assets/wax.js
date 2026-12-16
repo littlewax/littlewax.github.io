@@ -1,5 +1,5 @@
 // The wax itself: melting letters, drips and the little dot with eyes.
-import { NDRIP, NCRUMB, MELT_W as GW, MELT_H as GH } from './gfx.js?v=f2a8bc3b';
+import { NDRIP, NCRUMB, MELT_W as GW, MELT_H as GH } from './gfx.js?v=9623fec8';
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, t) => a + (b - a) * t;

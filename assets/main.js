@@ -1,6 +1,6 @@
-import { createGfx, NCRUMB, NCOL } from './gfx.js?v=f2a8bc3b';
-import { createMelt, createDrips, createDot, clamp, mix, smooth, rnd } from './wax.js?v=f2a8bc3b';
-import { createSound } from './sound.js?v=f2a8bc3b';
+import { createGfx, NCRUMB, NCOL } from './gfx.js?v=9623fec8';
+import { createMelt, createDrips, createDot, clamp, mix, smooth, rnd } from './wax.js?v=9623fec8';
+import { createSound } from './sound.js?v=9623fec8';
 
 const $ = s => document.querySelector(s), root = document.documentElement, canvas = $('#wax');
 const paper = document.body.classList.contains('paper'), lost = document.body.classList.contains('lost');
@@ -25,7 +25,7 @@ async function boot() {
   if (Q.has('nogl')) return still();
   let gfx, meta;
   try {
-    const [img, m] = paper ? [null, { atlas: [1, 1], range: [-1, 1], em: 1, pad: 0, words: [], row: 0 }] : await Promise.all([load(base + 'title.png?v=f2a8bc3b'), fetch(base + 'title.json?v=f2a8bc3b').then(r => r.json())]);
+    const [img, m] = paper ? [null, { atlas: [1, 1], range: [-1, 1], em: 1, pad: 0, words: [], row: 0 }] : await Promise.all([load(base + 'title.png?v=9623fec8'), fetch(base + 'title.json?v=9623fec8').then(r => r.json())]);
     meta = m; gfx = createGfx(canvas, img, meta);
   } catch (e) { console.warn(e); }
   if (!gfx) return still();
@@ -94,7 +94,7 @@ async function boot() {
   layout();
 
   // ---------------- state ----------------
-  const melt = createMelt(gfx), sound = createSound($('#sound'));
+  const melt = createMelt(gfx), sound = createSound($('#sound'), base);
   const A = createDot(L.dot.x, L.dot.y), B = createDot(0, 0); A.r = L.dot.r; B.on = false; B.bridge = 0;
   const fl = { x: L.a * .62, y: -.55, vx: 0, vy: 0, h: .20, p: 0, lean: 0, sq: 1, tx: 0, ty: 0, own: true };
   const sampleF = (x, y) => {
@@ -351,6 +351,6 @@ async function boot() {
   }
   if (calm.matches) { slept = false; addEventListener('scroll', pose, { passive: true }); pose(); } else start();
   calm.addEventListener('change', () => { if (calm.matches) { stop(); pose(); } else start(); });
-  window.__wax = { gfx, fl, A, B, L, U, step, draw, stop, start, light, melt, get dpr() { return dpr; }, set(d) { dpr = d; layout(); }, get raf() { return raf; } };
+  window.__wax = { gfx, fl, A, B, L, U, step, draw, stop, start, light, melt, sound, get dpr() { return dpr; }, set(d) { dpr = d; layout(); }, get raf() { return raf; } };
 }
 boot();

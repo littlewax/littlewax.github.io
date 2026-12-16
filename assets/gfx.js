@@ -1,5 +1,5 @@
 // WebGL2 renderer: cone prepass -> quarter-res shadows -> full-res wax.
-import { SHADERS } from './shaders.js?v=f2a8bc3b';
+import { SHADERS } from './shaders.js?v=9623fec8';
 
 export const NDRIP = 8, NCRUMB = 9, NCOL = 40, TILE = 8, MELT_W = 128, MELT_H = 64;
 const HEAD = `#version 300 es\n#define NDRIP ${NDRIP}\n#define NCRUMB ${NCRUMB}\n#define NCOL ${NCOL}\n`;
