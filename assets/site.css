@@ -3,7 +3,8 @@
 :root{--type:Vollkorn,Georgia,"Hiragino Mincho ProN","Apple SD Gothic Neo","Songti SC",serif;--cream:#ffeccd;--ink:#3a0f1e;--fx:50vw;--fy:40vh;color-scheme:dark}
 html{background:#1a0b38;-webkit-text-size-adjust:100%;scrollbar-width:none}
 html::-webkit-scrollbar{display:none}
-body{font:500 clamp(1.15rem,.95rem + .75vw,1.7rem)/1.38 var(--type);color:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font:500 clamp(1.15rem,.95rem + .75vw,1.7rem)/1.38 var(--type);color:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,.sheet p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #wax{position:fixed;inset:0;width:100%;height:100lvh;z-index:-1;opacity:0;transition:opacity 1.1s}
 .shown #wax{opacity:1}
 h1,h2{font-weight:900;line-height:.98;letter-spacing:-.022em;text-wrap:balance}

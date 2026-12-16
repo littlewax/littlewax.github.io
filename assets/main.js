@@ -1,6 +1,6 @@
-import { createGfx, NCRUMB, NCOL } from './gfx.js?v=5a340538';
-import { createMelt, createDrips, createDot, clamp, mix, smooth, rnd } from './wax.js?v=5a340538';
-import { createSound } from './sound.js?v=5a340538';
+import { createGfx, NCRUMB, NCOL } from './gfx.js?v=f2a8bc3b';
+import { createMelt, createDrips, createDot, clamp, mix, smooth, rnd } from './wax.js?v=f2a8bc3b';
+import { createSound } from './sound.js?v=f2a8bc3b';
 
 const $ = s => document.querySelector(s), root = document.documentElement, canvas = $('#wax');
 const paper = document.body.classList.contains('paper'), lost = document.body.classList.contains('lost');
@@ -25,7 +25,7 @@ async function boot() {
   if (Q.has('nogl')) return still();
   let gfx, meta;
   try {
-    const [img, m] = paper ? [null, { atlas: [1, 1], range: [-1, 1], em: 1, pad: 0, words: [], row: 0 }] : await Promise.all([load(base + 'title.png?v=5a340538'), fetch(base + 'title.json?v=5a340538').then(r => r.json())]);
+    const [img, m] = paper ? [null, { atlas: [1, 1], range: [-1, 1], em: 1, pad: 0, words: [], row: 0 }] : await Promise.all([load(base + 'title.png?v=f2a8bc3b'), fetch(base + 'title.json?v=f2a8bc3b').then(r => r.json())]);
     meta = m; gfx = createGfx(canvas, img, meta);
   } catch (e) { console.warn(e); }
   if (!gfx) return still();
