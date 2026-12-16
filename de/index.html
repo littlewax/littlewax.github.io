@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de" data-root="no" data-langs="en ru de fr es-419 es-es it pt-br pl tr ja ko zh-hans zh-hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little Wax: Der i-Punkt lebt</title>
+<meta name="description" content="Ein gemütliches Puzzlespiel fürs iPhone, gespielt mit einem Finger: Ein kleiner warmer Wachstropfen in einer großen dunklen Höhle rollt, futtert, teilt sich und zündet auf dem Weg nach unten jede Kerze an.">
+<link rel="canonical" href="https://littlewax.github.io/de/">
+<link rel="alternate" hreflang="en" href="https://littlewax.github.io/">
+<link rel="alternate" hreflang="ru" href="https://littlewax.github.io/ru/">
+<link rel="alternate" hreflang="de" href="https://littlewax.github.io/de/">
+<link rel="alternate" hreflang="fr" href="https://littlewax.github.io/fr/">
+<link rel="alternate" hreflang="es-419" href="https://littlewax.github.io/es-419/">
+<link rel="alternate" hreflang="es-ES" href="https://littlewax.github.io/es-es/">
+<link rel="alternate" hreflang="it" href="https://littlewax.github.io/it/">
+<link rel="alternate" hreflang="pt-BR" href="https://littlewax.github.io/pt-br/">
+<link rel="alternate" hreflang="pl" href="https://littlewax.github.io/pl/">
+<link rel="alternate" hreflang="tr" href="https://littlewax.github.io/tr/">
+<link rel="alternate" hreflang="ja" href="https://littlewax.github.io/ja/">
+<link rel="alternate" hreflang="ko" href="https://littlewax.github.io/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="https://littlewax.github.io/zh-hans/">
+<link rel="alternate" hreflang="zh-Hant" href="https://littlewax.github.io/zh-hant/">
+<link rel="alternate" hreflang="x-default" href="https://littlewax.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Little Wax">
+<meta property="og:title" content="Little Wax: Der i-Punkt lebt">
+<meta property="og:description" content="Ein gemütliches Puzzlespiel fürs iPhone, gespielt mit einem Finger: Ein kleiner warmer Wachstropfen in einer großen dunklen Höhle rollt, futtert, teilt sich und zündet auf dem Weg nach unten jede Kerze an.">
+<meta property="og:url" content="https://littlewax.github.io/de/">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://littlewax.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2a0f6b">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/icon-64.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="preload" href="../assets/vollkorn.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css?v=5a340538">
+<script src="../assets/lang.js?v=5a340538"></script>
+</head>
+<body>
+<a class="skip" href="#end">Direkt zum Schluss</a>
+<canvas id="wax" aria-hidden="true" data-assets="../assets/"></canvas>
+<header>
+  
+  <button id="sound" type="button" aria-pressed="false" aria-label="Ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.200L12 18.800V5.200L7.200 9.500Z" fill="currentColor"/><path class="on" d="M15 9.200c1.700 1.600 1.700 4 0 5.600M17.600 6.800c3.200 3 3.200 7.400 0 10.400" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/><path class="off" d="m15.500 9.500 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg></button>
+  <details class="lang"><summary aria-label="Sprache: Deutsch"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"><circle cx="12" cy="12" r="8.600"/><path d="M3.600 12h16.800M12 3.400c3.300 3.200 3.300 14 0 17.200M12 3.400c-3.300 3.200-3.300 14 0 17.200"/></g></svg><span>Deutsch</span></summary><ul><li><a href="../" lang="en" hreflang="en" data-lang="en">English</a></li><li><a href="../ru/" lang="ru" hreflang="ru" data-lang="ru">Русский</a></li><li><a href="../de/" lang="de" hreflang="de" data-lang="de" aria-current="true">Deutsch</a></li><li><a href="../fr/" lang="fr" hreflang="fr" data-lang="fr">Français</a></li><li><a href="../es-419/" lang="es-419" hreflang="es-419" data-lang="es-419">Español (Latinoamérica)</a></li><li><a href="../es-es/" lang="es-ES" hreflang="es-ES" data-lang="es-es">Español (España)</a></li><li><a href="../it/" lang="it" hreflang="it" data-lang="it">Italiano</a></li><li><a href="../pt-br/" lang="pt-BR" hreflang="pt-BR" data-lang="pt-br">Português (Brasil)</a></li><li><a href="../pl/" lang="pl" hreflang="pl" data-lang="pl">Polski</a></li><li><a href="../tr/" lang="tr" hreflang="tr" data-lang="tr">Türkçe</a></li><li><a href="../ja/" lang="ja" hreflang="ja" data-lang="ja">日本語</a></li><li><a href="../ko/" lang="ko" hreflang="ko" data-lang="ko">한국어</a></li><li><a href="../zh-hans/" lang="zh-Hans" hreflang="zh-Hans" data-lang="zh-hans">简体中文</a></li><li><a href="../zh-hant/" lang="zh-Hant" hreflang="zh-Hant" data-lang="zh-hant">繁體中文</a></li></ul></details>
+</header>
+<main>
+<section class="hero" data-pin>
+  <div class="pin">
+    <h1>Little Wax</h1>
+    <div class="under">
+      <p class="line">Ein kleiner warmer Tropfen in einer großen dunklen Höhle.</p>
+      <p class="hint">Das Licht bist du. Na los, schmilz was.</p>
+    </div>
+  </div>
+</section>
+<section class="run" data-pin>
+  <div class="pin"><div class="say">
+    <h2>Tja, weg ist der i-Punkt.</h2>
+    <p>Irgendwer hat Krümel gesagt. Er futtert, er wächst, er bereut nichts.</p>
+  </div></div>
+</section>
+<section class="split" data-pin>
+  <div class="pin"><div class="say" id="puddle">
+    <h2>Zu dick? Mach zwei draus.</h2>
+    <p>Lass ein Stück von dir zurück. Es macht ein Nickerchen, bis du wiederkommst.</p>
+    <p>Und die leeren Waben? Gieß dich hinein. Wirklich süß von dir.</p>
+  </div></div>
+</section>
+<section class="wick" data-pin id="end">
+  <div class="pin"><div class="say">
+    <div class="before">
+      <h2>Ganz unten schläft der Docht.</h2>
+      <p>Er ist schon ewig aus. Hast du mal Feuer?</p>
+      <button id="light" type="button" aria-pressed="false">Anzünden</button>
+    </div>
+    <div class="after" id="after" aria-live="polite">
+      <h2>Na bitte. Jetzt strahlt er.</h2>
+      <p>Die ersten sechs Höhlen gehen aufs Haus. Ein Kauf öffnet die übrigen 36. Ohne Werbung, ohne Timer, ohne Internet.</p>
+    </div>
+    <p class="store"><svg viewBox="0 0 16 22" aria-hidden="true"><path d="M8 0c.8 5.500 7 7.800 7 14a7 7.600 0 0 1-14 0C1 8 7.200 5.500 8 0Z" fill="currentColor"/></svg><span>Bald im App Store</span></p>
+  </div></div>
+</section>
+</main>
+<footer>
+  <section class="mail" id="support">
+    <h2>Klebst du fest?</h2>
+    <p>Schreib uns gleich hier. Wenn es um das Spiel geht, nenn uns dein iPhone-Modell und die Versionsnummer, die unten im Pausenmenü steht.</p>
+    <form class="letter" id="contact" method="post" action="https://script.google.com/macros/s/AKfycbyd3nWHjX4uhw-js1A7taMHFaQrFyJCO29o_O1rB2t3Uxwb0K2hTqLO15-scdTqTOFTiQ/exec">
+      <label for="c-message">Deine Nachricht</label>
+      <textarea id="c-message" name="message" rows="4" maxlength="2000" required aria-describedby="c-state"></textarea>
+      <div class="pair">
+        <div><label for="c-email">E-Mail für die Antwort <em>optional</em></label><input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" aria-describedby="c-state"></div>
+        <div><label for="c-name">Name <em>optional</em></label><input id="c-name" name="name" type="text" autocomplete="name" maxlength="80"></div>
+      </div>
+      <div class="trap" aria-hidden="true"><label for="c-website">Dieses Feld leer lassen</label><input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="page" value="/de/">
+      <div class="post"><button class="store" type="submit">Abschicken</button>
+      <p class="state" id="c-state" role="status" data-sending="Wird gesendet …" data-sent="Abgeschickt. Danke!" data-failed="Das hat nicht geklappt. Dein Text ist noch da: Versuch es in einer Minute noch mal." data-empty="In der Nachricht steht noch nichts." data-bademail="Mit der E-Mail-Adresse stimmt etwas nicht. Korrigier sie oder lass das Feld leer."></p></div>
+    </form>
+  </section>
+  <p class="fine"><a href="support.html">Hilfe und Kontakt</a><a href="privacy.html">Datenschutz</a><span>© 2026 Little Wax</span></p>
+</footer>
+<script type="module" src="../assets/main.js?v=5a340538"></script>
+<script src="../assets/form.js?v=5a340538" defer></script>
+</body>
+</html>
