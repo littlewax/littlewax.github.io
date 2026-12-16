@@ -1,5 +1,5 @@
 // The wax itself: melting letters, drips and the little dot with eyes.
-import { NDRIP, NCRUMB, MELT_W as GW, MELT_H as GH } from './gfx.js?v=9623fec8';
+import { NDRIP, NCRUMB, MELT_W as GW, MELT_H as GH } from './gfx.js?v=740a9963';
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, t) => a + (b - a) * t;
@@ -54,14 +54,16 @@ export function createDrips(sampleF) {
   const list = Array.from({ length: NDRIP }, () => ({ r: 0 }));
   const a = new Float32Array(NDRIP * 4), b = new Float32Array(NDRIP * 4);
   let wait = 0;
+  const box = [0, 0, -1, -1];
   return {
-    a, b,
+    a, b, box,
     step(dt, fl, heat, floor, scale, onFall) {
       wait -= dt;
       if (heat > .42 && wait < 0) {
         const p = list.find(q => q.r <= 0), x = fl.x + rnd(-.05, .05) * scale, y = fl.y + fl.h * .45 + rnd(-.04, .04) * scale, f = sampleF(x, y);
         if (p && f > .0006 * scale * scale) { Object.assign(p, { x, y, y0: y, z: 0, v: 0, r: .004, R: rnd(.017, .026) * scale, tail: 0, hang: 0, free: false }); wait = rnd(.35, .9); }
       }
+      let x0 = 9, x1 = -9, y0 = 99, y1 = -99;
       list.forEach((p, i) => {
         if (p.r > 0) {
           const f = sampleF(p.x, p.y);
@@ -77,7 +79,9 @@ export function createDrips(sampleF) {
         }
         a.set([p.x || 0, p.y || 0, p.z || 0, p.r], i * 4);
         b.set([p.tail || 0, p.r * (p.free ? .12 : .42), p.free ? .0001 : .02 * scale, 0], i * 4);
+        if (p.r > 0) { x0 = Math.min(x0, p.x - p.r); x1 = Math.max(x1, p.x + p.r); y0 = Math.min(y0, p.y - p.r); y1 = Math.max(y1, p.y + p.tail + p.r); }
       });
+      box[0] = (x0 + x1) / 2; box[1] = (y0 + y1) / 2; box[2] = (x1 - x0) / 2; box[3] = (y1 - y0) / 2; if (x1 < x0) box[2] = -1;
     },
   };
 }

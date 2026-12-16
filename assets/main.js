@@ -1,6 +1,6 @@
-import { createGfx, NCRUMB, NCOL } from './gfx.js?v=9623fec8';
-import { createMelt, createDrips, createDot, clamp, mix, smooth, rnd } from './wax.js?v=9623fec8';
-import { createSound } from './sound.js?v=9623fec8';
+import { createGfx, NCRUMB, NCOL } from './gfx.js?v=740a9963';
+import { createMelt, createDrips, createDot, clamp, mix, smooth, rnd } from './wax.js?v=740a9963';
+import { createSound } from './sound.js?v=740a9963';
 
 const $ = s => document.querySelector(s), root = document.documentElement, canvas = $('#wax');
 const paper = document.body.classList.contains('paper'), lost = document.body.classList.contains('lost');
@@ -25,7 +25,7 @@ async function boot() {
   if (Q.has('nogl')) return still();
   let gfx, meta;
   try {
-    const [img, m] = paper ? [null, { atlas: [1, 1], range: [-1, 1], em: 1, pad: 0, words: [], row: 0 }] : await Promise.all([load(base + 'title.png?v=9623fec8'), fetch(base + 'title.json?v=9623fec8').then(r => r.json())]);
+    const [img, m] = paper ? [null, { atlas: [1, 1], range: [-1, 1], em: 1, pad: 0, words: [], row: 0 }] : await Promise.all([load(base + 'title.png?v=740a9963'), fetch(base + 'title.json?v=740a9963').then(r => r.json())]);
     meta = m; gfx = createGfx(canvas, img, meta);
   } catch (e) { console.warn(e); }
   if (!gfx) return still();
@@ -33,7 +33,8 @@ async function boot() {
 
   // ---------------- layout ----------------
   const secs = [...document.querySelectorAll('[data-pin]')], L = {};
-  let dpr = 1, quality = 1;
+  let dpr = 1;
+  const letters = () => gfx.titleSize(L.tr[2] * L.S * Math.max(dpr, 1) * .8, L.tr[3] * L.S * Math.max(dpr, 1) * .8);
   function layout() {
     const vw = canvas.clientWidth, vh = canvas.clientHeight, S = vh / 2, a = vw / vh, tall = a < 1;
     Object.assign(L, { vw, vh, S, a, tall, side: tall ? null : { x: -Math.min(a - .26, 1.20), y: .02 }, u: clamp(a / 1.6, .62, 1) });
@@ -53,7 +54,7 @@ async function boot() {
       const m = (lost ? $('h1') : $('main')).getBoundingClientRect();
       L.calm = [(m.left - vw / 2) / S - .10, (m.right - vw / 2) / S + .10, Math.max(.06, (lost ? .80 : .66) - hy - (lost ? .10 : .12)), 0];
       const m2 = $('main').getBoundingClientRect(); L.hush = lost ? { x: 0, y: hy - .22, w: Math.min(a * .7, 1), h: .26 } : null;
-      L.dot = L.sit; gfx.resize(Math.round(vw * dpr), Math.round(vh * dpr), [64, 64]); return;
+      L.dot = L.sit; gfx.resize(Math.round(vw * dpr), Math.round(vh * dpr)); gfx.titleSize(64, 64); return;
     }
     // title: one line on a wide screen, two on a tall one
     const W = meta.words, w0 = W[0].box[5][2], w1 = W[1].box[2][2];
@@ -70,8 +71,8 @@ async function boot() {
       uTR: L.tr, uW0: [...L.words[0], W[0].base], uW1: [...L.words[1], W[1].base],
       uWS0: [W[0].w, W[0].h, 0, 0], uWS1: [W[1].w, W[1].h, meta.row, 0],
     };
-    const cw = Math.round(vw * dpr), ch = Math.round(vh * dpr);
-    gfx.resize(cw, ch, [L.tr[2] * S * dpr * .8, L.tr[3] * S * dpr * .8]);
+    gfx.resize(Math.round(vw * dpr), Math.round(vh * dpr));
+    letters();
     // where the dot likes to be in each scene (units from the middle of the screen)
     const R = tall ? .125 : .20;
     L.home = [null,
@@ -89,9 +90,13 @@ async function boot() {
     const lb = $('#puddle'); const b = lb.getBoundingClientRect(), hp = secs[2].getBoundingClientRect();
     L.label = { x: (b.left + b.width / 2 - vw / 2) / S, y: -(lb.offsetTop + lb.offsetHeight / 2 - vh / 2) / S, w: (b.width / 2) / S, h: (b.height / 2) / S };
   }
-  const maxDpr = () => Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 2.25 : 2);
-  dpr = Q.has('dpr') ? +Q.get('dpr') : maxDpr() * quality;
-  layout();
+  // the wax has a budget of pixels, not a scale: a modest one at the start, so that the first second is smooth on any laptop.
+  // The words are DOM text and stay sharp by themselves.
+  const START = innerWidth < 700 ? .52e6 : 1.6e6, KEY = 'wax-pixels';
+  let budget = START, decided = false; try { const v = +sessionStorage.getItem(KEY); if (v > 1e5) { budget = v; decided = v >= START; } } catch (e) { /* private mode */ }
+  const maxDpr = () => Math.min(window.devicePixelRatio || 1, 2);
+  const fit = () => Q.has('dpr') ? +Q.get('dpr') : calm.matches ? maxDpr() : clamp(Math.sqrt(budget / (canvas.clientWidth * canvas.clientHeight)), Math.min(.6, maxDpr()), maxDpr());
+  dpr = fit(); layout();
 
   // ---------------- state ----------------
   const melt = createMelt(gfx), sound = createSound($('#sound'), base);
@@ -135,7 +140,8 @@ async function boot() {
 
   // ---------------- one step of the world ----------------
   const U = {};
-  function step(dt) {
+  // physics may take several steps per picture; whatever is only for the picture is done once, with the whole frame's time (-1: no picture after this step)
+  function step(dt, frame = dt) {
     time += dt; idle += dt;
     const s = scrollY, cam = camAt(s) / L.S, camY = -cam;       // world y of the viewport centre
     const dCam = camY - camPrev; camPrev = camY;
@@ -251,12 +257,12 @@ async function boot() {
 
     // honeycomb cells fill where the light or the dot has been
     const hexOn = f > 1.4 && f < 3.05, hs = .185 * mix(.8, 1, L.u), hy0 = paper ? 0 : -L.secs[2].cam;
-    if (hexOn) {
+    if (hexOn && frame >= 0) {
       for (let iy = -24; iy < 24; iy++) for (let ix = -24; ix < 24; ix++) {
         if ((ix ^ iy) & 1) continue;
         const cx = ix / 2 * hs, cy = iy * .8660254 * hs + hy0, id = (iy & 63) * 64 + (ix & 63);
         const near = Math.min(Math.hypot(cx - fl.x, cy - fl.y - .08), Math.hypot(cx - A.x, cy - A.y) + .04, B.on ? Math.hypot(cx - B.x, cy - B.y) + .04 : 9);
-        const goal = near < .17 ? 1 : 0; cellF[id] += goal ? (1 - cellF[id]) * Math.min(1, dt * 5) : -cellF[id] * dt * .010;
+        const goal = near < .17 ? 1 : 0; cellF[id] += goal ? (1 - cellF[id]) * Math.min(1, frame * 5) : -cellF[id] * frame * .010;
         gfx.cellData[id] = cellF[id] * 255;
       }
       gfx.cellsChanged();
@@ -268,6 +274,8 @@ async function boot() {
     if (!litGoal && !paper && f > 2.6 && !fl.own && Math.hypot(fl.x - wick.x, fl.y + .05 - wick.y) < .13) light();
     lit += (litGoal - lit) * Math.min(1, dt * 2.0);
 
+    if (frame < 0) return;
+
     // ------- uniforms -------
     const edge = paper ? (j => j === 0 ? (lost ? .80 : .84) : lost ? -1e3 : .66) : j => j > 4 ? -1e3 : j === 0 ? .86 : -(L.secs[j] ? L.secs[j].cam : L.foot) + 1;
     const hi = paper ? 0 : clamp(Math.floor(f + .5), 0, 4), c = i => COATS[paper ? (lost ? [0, 1, 1] : [1, 2, 5])[clamp(i + 1, 0, 2)] : clamp(i + 1, 0, 5)];
@@ -277,7 +285,7 @@ async function boot() {
     // behind light words the flame itself steps back, so that they can be read
     const quiet = (q => q && q.w * (1 - lit * (k >= 3 ? 1 : 0)) > 0 ? [q.x, q.y, q.w, q.h] : [0, 0, 0, 0])(paper ? L.hush : [L.quiet[0], L.quiet[1], lit < .5 ? L.quiet[3] : null].reduce((m, q) => q && (!m || Math.abs(q.y - fl.y) - q.h < Math.abs(m.y - fl.y) - m.h) ? q : m, null));
     const fy = fl.y + fl.h * .4, hd = quiet[2] ? Math.hypot(Math.max(Math.abs(fl.x - quiet[0]) - quiet[2], 0), Math.max(Math.abs(fy - quiet[1]) - quiet[3], 0)) : 1;
-    hush += (1 - smooth(.04, .16, hd) - hush) * Math.min(1, dt * 9);
+    hush += (1 - smooth(.04, .16, hd) - hush) * Math.min(1, frame * 9);
     const keepOf = i => paper ? L.calm : i === 0 ? [L.tr[0] + .04, L.tr[0] + L.tr[2] - .04, L.tall ? .16 : .20, 0] : L.keep[Math.min(i, 4)];
     [edge(hi), edge(hi + 1)].forEach((ey, row) => { const keep = keepOf(hi + row);           // every run of wax on the two borders in sight
       const seed = cols[row].s, grow = .75 + .85 * smooth(-1.1, 1.1, ey - camY), gy = Math.exp(-(((ey - .2 - fl.y) / .42) ** 2));
@@ -291,7 +299,7 @@ async function boot() {
     Object.assign(U, {
       uCam: [px * .10, py * -.05 + .02, camY, 4.2], uView: [L.a, 2 / gfx.gl.drawingBufferHeight, time],
       uFlame: [fl.x, fl.y, .17, fl.h], uFlameP: [flick * (1 - .45 * lit), fl.lean, fl.sq, hush], uTR: L.tr,
-      uDrip: drips.a, uDripT: drips.b,
+      uDrip: drips.a, uDripT: drips.b, uDripBox: drips.box,
       uA: [A.x, A.y, freed ? .10 : .035, A.r], uB: [B.x, B.y, .10, B.on ? B.r : 0], uAS: A.stretch([], 0, time), uBS: B.stretch([], 2, time),
       uAT: [A.tx, A.ty, freed ? .0001 : .035 * L.u, 0], uBT: [B.tx, B.ty, 0, B.on ? B.bridge : 0],
       uThread: [L.iTop.x, L.iTop.y, .03, thread > 0 ? .020 * L.u * Math.pow(thread, .6) + .002 : 0],
@@ -305,7 +313,7 @@ async function boot() {
     // DOM text is lit by the same flame
     root.style.setProperty('--fx', (fl.x * L.S + L.vw / 2).toFixed(1) + 'px');
     root.style.setProperty('--fy', (-(fl.y + fl.h * .4 - camY) * L.S + L.vh / 2).toFixed(1) + 'px');
-    U.key = (titleOn ? 'T' : '') + (here ? 'C' : '') + (f > 1.95 && !paper ? 'K' : '');
+    U.key = (titleOn ? 'T' : '') + (here ? 'C' : '') + (f > 1.95 && !paper && (lit > .005 || camY - 1.05 < L.candle.y - s3 + .5 * L.candle.r + .1) ? 'K' : '');
     sound.tick(speed, flick);
   }
   const draw = () => gfx.frame(U.key, U, L.t);
@@ -313,29 +321,44 @@ async function boot() {
   // ---------------- loop ----------------
   const cold = paper ? [''] : ['T', 'TC', 'C', '', 'K', 'CK']; for (const key of cold) gfx.variant(key);
   step(0);
-  let last = 0, raf = 0, shown = false; const times = [];
+  let last = 0, due = 0, raf = 0, shown = false; const costs = []; let seen = 0, left = 3, born = 0;
   function tick(now) {
     raf = requestAnimationFrame(tick);
+    if (now < due - 2) return;                             // sixty pictures a second are enough, whatever the screen can do
+    due = Math.max(due + 1000 / 60, now - 1);
     const ms = now - last; last = now;
     const dt = Math.min(.05, ms / 1000), n = Math.max(1, Math.ceil(dt / .009));
-    for (let i = 0; i < n; i++) step(dt / n);
+    for (let i = 1; i <= n; i++) step(dt / n, i === n ? dt : -1);
     if (!gfx.isReady(U.key)) return;
     const next = shown && cold.length && gfx.isReady(cold[0]) ? cold.shift() : null;
     try { if (next !== null) gfx.warm(next, U, L.t); draw(); } catch (e) { console.warn(e); stop(); still(); return; }
-    if (!shown) { shown = true; root.classList.add('shown'); }
-    if (ms < 250) times.push(ms);
-    if (times.length >= 24 && !Q.has('dpr')) adapt();
+    if (!shown) { shown = true; born = now; root.classList.add('shown'); return; }
+    if (next !== null || ms > 250 || Q.has('dpr')) return;
+    if (cold.length && now - born < 3000) return;          // shaders still being built: the card is busy with something else
+    if (decided ? seen++ % 6 === 0 : true) gfx.cost(v => { costs.push(v); adapt(); });
   }
-  // pixels are the only thing that gives way on a slower device: words stay words, the page stays whole
+  // Pixels are the only thing that gives way: down when the card itself is late, up once and only if it is clearly idle.
+  // The gap between pictures says nothing: a phone that saves its battery shows thirty a second with a fast card.
   function adapt() {
-    const m = [...times].sort((a, b) => a - b)[times.length >> 1];
-    if (m > 18.5 && dpr > .9) { quality = Math.max(.34, quality * clamp(Math.sqrt(15 / m), .62, .93)); dpr = Math.max(.9, maxDpr() * quality); layout(); }
-    times.length = 0;
+    const n = costs.length; if (n < 10 || raf === 0) return;
+    const c = [...costs].sort((a, b) => a - b), area = dpr * dpr * L.vw * L.vh;
+    const low = c[n >> 2], m = c[n >> 1];                  // a hiccup elsewhere only adds time, so a slow card is slow in its best frames too
+    if (low > 13 && left > 0) { left--; costs.length = 0; return pixels(area * clamp(9 / low, .3, .8)); }
+    if (decided) { costs.length = 0; return; }
+    if (n < 30) return;
+    decided = true; costs.length = 0; const k = clamp(8 / Math.max(1, m), 1, Math.max(4, START * 2 / area)); if (k > 1.35) pixels(area * k);
   }
-  const start = () => { if (!raf && !document.hidden && !calm.matches) { last = performance.now(); times.length = 0; raf = requestAnimationFrame(tick); } };
+  function pixels(v) {
+    budget = v; try { sessionStorage.setItem(KEY, Math.round(v)); } catch (e) { /* private mode */ }
+    const d = fit(); if (Math.abs(d / dpr - 1) < .04) return;
+    const up = d > dpr; dpr = d; if (up && !paper) letters();
+    gfx.resize(Math.round(L.vw * dpr), Math.round(L.vh * dpr));
+  }
+  const start = () => { if (!raf && !document.hidden && !calm.matches) { last = performance.now(); due = 0; costs.length = 0; raf = requestAnimationFrame(tick); } };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
   document.addEventListener('visibilitychange', () => document.hidden ? (stop(), sound.hush()) : start());
-  let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (innerWidth !== L.vw || Math.abs(canvas.clientHeight - L.vh) > 1) { dpr = Q.has('dpr') ? dpr : maxDpr() * quality; layout(); if (calm.matches) pose(); } }, 120); });
+  let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (canvas.clientWidth !== L.vw || Math.abs(canvas.clientHeight - L.vh) > (matchMedia('(pointer: coarse)').matches ? L.vh * .22 : 1)) {   // the address bar of a phone comes and goes: not a reason to start over
+      dpr = fit(); layout(); if (calm.matches) pose(); } }, 120); });
   document.fonts && document.fonts.ready.then(() => { layout(); });
 
   // reduced motion: the same wax, one still picture per scroll position
@@ -350,7 +373,7 @@ async function boot() {
     });
   }
   if (calm.matches) { slept = false; addEventListener('scroll', pose, { passive: true }); pose(); } else start();
-  calm.addEventListener('change', () => { if (calm.matches) { stop(); pose(); } else start(); });
+  calm.addEventListener('change', () => { dpr = fit(); layout(); if (calm.matches) { stop(); pose(); } else start(); });
   window.__wax = { gfx, fl, A, B, L, U, step, draw, stop, start, light, melt, sound, get dpr() { return dpr; }, set(d) { dpr = d; layout(); }, get raf() { return raf; } };
 }
 boot();
